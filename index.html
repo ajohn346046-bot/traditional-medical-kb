@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>台灣原住民傳統醫療知識庫 | Indigenous Medical Knowledge Base</title>
+    
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 載入 Font Awesome 圖示 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- 載入 Google 字體 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        indigenous: {
+                            green: '#2c5e4a', // 森林綠
+                            lightgreen: '#e8f3ee',
+                            brown: '#8b5a2b', // 大地棕
+                            orange: '#d97736', // 活力橘
+                            dark: '#2d3748',
+                            bg: '#faf9f6' // 米白背景
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 自訂滾動條樣式 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2c5e4a; 
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #1e4033; 
+        }
+        /* 漸變背景動畫 */
+        .hero-gradient {
+            background: linear-gradient(135deg, #2c5e4a 0%, #1a362a 100%);
+        }
+        /* 確保 iframe 響應式 (16:9) */
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%; 
+            height: 0;
+            overflow: hidden;
+            border-radius: 0.75rem;
+        }
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="bg-indigenous-bg text-indigenous-dark font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- 導覽列 (Navbar) -->
+    <nav class="bg-white shadow-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20">
+                <div class="flex items-center cursor-pointer" onclick="navigateTo('home')">
+                    <div class="flex-shrink-0 flex items-center gap-3">
+                        <div class="w-10 h-10 bg-indigenous-green rounded-full flex items-center justify-center text-white">
+                            <i class="fa-solid fa-leaf text-xl"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-bold text-indigenous-green tracking-wider hidden sm:block">原住民傳統醫療知識庫</h1>
+                            <h1 class="text-xl font-bold text-indigenous-green tracking-wider sm:hidden">傳統醫療知識庫</h1>
+                            <p class="text-xs text-gray-500">Traditional Medical Knowledge</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 桌面版選單 -->
+                <div class="hidden md:flex items-center space-x-6">
+                    <button onclick="navigateTo('home')" class="text-gray-600 hover:text-indigenous-green font-medium transition-colors">首頁</button>
+                    <button onclick="navigateTo('shamans')" class="text-gray-600 hover:text-indigenous-green font-medium transition-colors">巫覡與儀式</button>
+                    <button onclick="navigateTo('dreams')" class="text-gray-600 hover:text-indigenous-green font-medium transition-colors">夢占與泛靈</button>
+                    <button onclick="navigateTo('plants')" class="text-gray-600 hover:text-indigenous-green font-medium transition-colors">藥用植物</button>
+                    <button onclick="navigateTo('featured')" class="text-gray-600 hover:text-indigenous-orange font-medium transition-colors"><i class="fa-solid fa-video mr-1"></i> 精選影音</button>
+                    <button onclick="navigateTo('chatbot')" class="bg-indigenous-green hover:bg-green-800 text-white px-5 py-2.5 rounded-full font-medium transition-all shadow-md flex items-center">
+                        <i class="fa-solid fa-robot mr-2"></i> AI 問答
+                    </button>
+                </div>
+                
+                <!-- 手機版漢堡選單按鈕 -->
+                <div class="flex items-center md:hidden">
+                    <button onclick="toggleMobileMenu()" class="text-gray-600 hover:text-indigenous-green focus:outline-none">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 手機版下拉選單 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100 absolute w-full shadow-lg">
+            <div class="px-4 pt-2 pb-4 space-y-2">
+                <button onclick="navigateTo('home')" class="block w-full text-left px-3 py-3 rounded-md font-medium text-gray-700 hover:bg-indigenous-lightgreen hover:text-indigenous-green">首頁</button>
+                <button onclick="navigateTo('shamans')" class="block w-full text-left px-3 py-3 rounded-md font-medium text-gray-700 hover:bg-indigenous-lightgreen hover:text-indigenous-green">巫覡與醫療儀式</button>
+                <button onclick="navigateTo('dreams')" class="block w-full text-left px-3 py-3 rounded-md font-medium text-gray-700 hover:bg-indigenous-lightgreen hover:text-indigenous-green">夢占、鳥占與泛靈</button>
+                <button onclick="navigateTo('plants')" class="block w-full text-left px-3 py-3 rounded-md font-medium text-gray-700 hover:bg-indigenous-lightgreen hover:text-indigenous-green">傳統藥用植物</button>
+                <button onclick="navigateTo('featured')" class="block w-full text-left px-3 py-3 rounded-md font-medium text-indigenous-orange bg-orange-50"><i class="fa-solid fa-video mr-2"></i> 精選影音專區</button>
+                <button onclick="navigateTo('chatbot')" class="block w-full text-left px-3 py-3 rounded-md font-medium text-white bg-indigenous-green"><i class="fa-solid fa-robot mr-2"></i> AI 醫療問答</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主要內容區 -->
+    <main class="flex-grow w-full">
+        
+        <!-- ================= 第 1 層：首頁 (Home View) ================= -->
+        <div id="view-home" class="block pb-16">
+            <!-- 英雄橫幅 -->
+            <div class="hero-gradient text-white py-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden shadow-inner">
+                <div class="absolute top-0 right-0 opacity-10 pointer-events-none">
+                    <i class="fa-solid fa-tree text-[300px] -mr-10 -mt-10"></i>
+                </div>
+                <div class="max-w-7xl mx-auto relative z-10 flex flex-col md:flex-row items-center">
+                    <div class="md:w-2/3">
+                        <span class="inline-block py-1 px-3 rounded-full bg-white/20 text-sm font-semibold mb-4 backdrop-blur-sm border border-white/30">傳承與創新・原民文化知識庫</span>
+                        <h2 class="text-4xl md:text-5xl font-bold mb-6 leading-tight drop-shadow-md">匯聚山林的智慧<br>探索傳統醫療與泛靈信仰</h2>
+                        <p class="text-lg md:text-xl text-indigenous-lightgreen mb-8 max-w-2xl drop-shadow">
+                            從各部落的祭儀、夢占到珍貴的傳統藥用植物。這是一個專為您準備的知識平台，點擊下方分類，即可在站內直接觀看您的廣電級紀錄片與短影音。
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 主題分類卡片 -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 relative z-20">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    
+                    <!-- 卡片 1 -->
+                    <div onclick="navigateTo('shamans')" class="bg-white rounded-xl shadow-xl p-6 cursor-pointer border-t-4 border-indigenous-brown hover:shadow-2xl transition-all group h-full flex flex-col">
+                        <div class="w-14 h-14 bg-amber-50 rounded-full flex items-center justify-center text-indigenous-brown text-2xl mb-5 group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-fire-flame-curved"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3 text-gray-800">巫覡與醫療儀式</h3>
+                        <p class="text-gray-600 text-sm flex-grow">探索排灣族靈媒 (pulingaw)、泰雅族問靈除穢 (Smyus) 等深層儀式，了解治病與除穢的傳統智慧。</p>
+                    </div>
+
+                    <!-- 卡片 2 -->
+                    <div onclick="navigateTo('dreams')" class="bg-white rounded-xl shadow-xl p-6 cursor-pointer border-t-4 border-blue-600 hover:shadow-2xl transition-all group h-full flex flex-col">
+                        <div class="w-14 h-14 bg-blue-50 rounded-full flex items-center justify-center text-blue-600 text-2xl mb-5 group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-moon"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3 text-gray-800">夢占、鳥占與泛靈</h3>
+                        <p class="text-gray-600 text-sm flex-grow">阿美族的真假夢占、布農族的占卜、以及泰雅族「繡眼畫眉」神鳥的信仰解碼。</p>
+                    </div>
+
+                    <!-- 卡片 3 -->
+                    <div onclick="navigateTo('plants')" class="bg-white rounded-xl shadow-xl p-6 cursor-pointer border-t-4 border-indigenous-green hover:shadow-2xl transition-all group h-full flex flex-col">
+                        <div class="w-14 h-14 bg-green-50 rounded-full flex items-center justify-center text-indigenous-green text-2xl mb-5 group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-mortar-pestle"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3 text-gray-800">傳統藥用植物</h3>
+                        <p class="text-gray-600 text-sm flex-grow">收錄部落藥草知識：賽夏族九頭獅子草、泰雅族懸鉤子與芒草，體驗先人的生態醫學。</p>
+                    </div>
+
+                    <!-- 卡片 4 (精選影音) -->
+                    <div onclick="navigateTo('featured')" class="bg-white rounded-xl shadow-xl p-6 cursor-pointer border-t-4 border-indigenous-orange hover:shadow-2xl transition-all group h-full flex flex-col relative overflow-hidden">
+                        <div class="absolute -right-4 -top-4 opacity-5">
+                            <i class="fa-solid fa-film text-9xl"></i>
+                        </div>
+                        <div class="w-14 h-14 bg-orange-50 rounded-full flex items-center justify-center text-indigenous-orange text-2xl mb-5 group-hover:scale-110 transition-transform z-10">
+                            <i class="fa-solid fa-play"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3 text-gray-800 z-10">專屬精選影音區</h3>
+                        <p class="text-gray-600 text-sm flex-grow z-10">這是為您預留的純 UI 影音版位。點擊此處，站內直接播放您放置的紀錄片或短影音。</p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 第 2 層：影片/內容列表視圖 (List View) ================= -->
+        <div id="view-list" class="hidden py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto min-h-[70vh]">
+            
+            <!-- 麵包屑與標題 -->
+            <div class="mb-8">
+                <button onclick="navigateTo('home')" class="text-gray-500 hover:text-indigenous-green text-sm mb-4 transition-colors flex items-center">
+                    <div class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center mr-2 hover:bg-gray-200">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </div> 
+                    返回首頁
+                </button>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <div class="flex items-center gap-4 border-b border-gray-100 pb-4 mb-4">
+                        <div id="list-icon" class="text-4xl"></div>
+                        <h2 id="list-title" class="text-3xl font-bold text-gray-800">專區標題</h2>
+                    </div>
+                    <p id="list-description" class="text-gray-600 text-lg leading-relaxed max-w-4xl">區塊描述文字將顯示於此。</p>
+                </div>
+            </div>
+
+            <!-- 動態內容網格 (由 JavaScript 渲染) -->
+            <div id="content-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- 內容卡片會在這裡動態生成 -->
+            </div>
+        </div>
+
+        <!-- ================= 獨立層：Chatbot 視圖 ================= -->
+        <div id="view-chatbot" class="hidden py-10 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto min-h-[70vh]">
+             <div class="mb-6">
+                <button onclick="navigateTo('home')" class="text-gray-500 hover:text-indigenous-green text-sm mb-4 transition-colors flex items-center">
+                    <div class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center mr-2 hover:bg-gray-200">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </div> 
+                    返回首頁
+                </button>
+                <h2 class="text-3xl font-bold text-gray-800 flex items-center">
+                    <i class="fa-solid fa-robot text-indigenous-green mr-3"></i> AI 醫療知識問答
+                </h2>
+                <p class="text-gray-500 mt-2">請在下方與智能客服進行對話，了解更多部落傳統知識。</p>
+            </div>
+            
+            <!-- 嵌入 Chatbot 的 iframe 區塊 -->
+            <div class="bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden h-[650px] flex flex-col relative">
+                
+                <!-- 載入中動畫 -->
+                <div id="chatbot-loading" class="absolute inset-0 flex flex-col items-center justify-center bg-gray-50 z-10">
+                    <i class="fa-solid fa-spinner fa-spin text-4xl text-indigenous-green mb-4"></i>
+                    <p class="text-gray-500 font-medium tracking-wide">AI 系統連線中...</p>
+                </div>
+
+                <!-- 實際嵌入的 Iframe (預設隱藏，由 JS 控制載入) -->
+                <iframe id="chatbot-iframe" src="" class="w-full h-full border-0 z-20 relative bg-white" title="AI Chatbot" onload="document.getElementById('chatbot-loading').style.display='none'"></iframe>
+                
+            </div>
+        </div>
+    </main>
+
+    <!-- ================= 第 3 層：影片播放浮動視窗 (Modal) ================= -->
+    <div id="video-modal" class="fixed inset-0 z-50 hidden bg-black/95 backdrop-blur-sm flex items-center justify-center p-2 sm:p-6 opacity-0 transition-opacity duration-300">
+        
+        <!-- 點擊背景關閉 -->
+        <div class="absolute inset-0 cursor-pointer" onclick="closeModal()" title="點擊關閉"></div>
+        
+        <!-- 播放器主體 -->
+        <div class="relative w-full max-w-5xl bg-black rounded-xl shadow-2xl overflow-hidden transform scale-95 transition-transform duration-300 border border-gray-800" id="modal-content">
+            
+            <!-- 關閉按鈕 -->
+            <button onclick="closeModal()" class="absolute -top-10 right-0 sm:top-4 sm:-right-12 z-50 text-white/70 hover:text-white hover:scale-110 transition-all focus:outline-none" title="關閉影片">
+                <i class="fa-solid fa-circle-xmark text-4xl"></i>
+            </button>
+            
+            <!-- iframe 容器 (16:9) -->
+            <div class="video-container bg-black flex justify-center items-center">
+                <!-- 載入提示 -->
+                <div id="video-loading" class="absolute z-0 text-white/50 flex flex-col items-center pointer-events-none">
+                    <i class="fa-solid fa-circle-notch fa-spin text-5xl mb-3 text-indigenous-orange"></i>
+                    <span class="tracking-widest text-sm font-medium">影片緩衝中...</span>
+                </div>
+                <!-- 影片本體 -->
+                <iframe id="modal-iframe" src="" title="Video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen class="z-10 relative opacity-0 transition-opacity duration-500" onload="this.classList.remove('opacity-0')"></iframe>
+            </div>
+            
+            <!-- 影片資訊列 -->
+            <div class="bg-gray-900 p-4 sm:p-5 border-t border-gray-800 relative z-20">
+                <h3 id="modal-title" class="text-white text-lg sm:text-xl font-bold leading-snug">影片標題</h3>
+                <p id="modal-desc" class="text-gray-400 text-sm mt-2 line-clamp-2">影片描述</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 頁尾 (Footer) -->
+    <footer class="bg-indigenous-dark text-gray-300 py-12 mt-auto border-t-[6px] border-indigenous-green">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-start gap-8">
+                <!-- 左側：網站資訊 -->
+                <div class="md:w-1/2">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center">
+                            <i class="fa-solid fa-leaf text-indigenous-lightgreen text-xl"></i>
+                        </div>
+                        <h4 class="text-white text-xl font-bold tracking-wider">原住民傳統醫療知識庫</h4>
+                    </div>
+                    <p class="text-sm text-gray-400 leading-relaxed max-w-md">
+                        致力於保存、數位化與推廣台灣原住民族珍貴的傳統醫療知識、儀式與生態文化，讓深山的山林智慧得以永久流傳。
+                    </p>
+                </div>
+                
+                <!-- 右側：導覽連結 -->
+                <div class="md:w-1/2 flex flex-wrap gap-10 md:justify-end">
+                    <div>
+                        <h5 class="text-white font-bold mb-4 border-b border-gray-600 pb-2 inline-block">知識體系</h5>
+                        <ul class="space-y-2 text-sm text-gray-400">
+                            <li><a href="#" onclick="navigateTo('shamans'); return false;" class="hover:text-indigenous-orange transition-colors">巫覡與儀式</a></li>
+                            <li><a href="#" onclick="navigateTo('dreams'); return false;" class="hover:text-indigenous-orange transition-colors">夢占與鳥占</a></li>
+                            <li><a href="#" onclick="navigateTo('plants'); return false;" class="hover:text-indigenous-orange transition-colors">傳統藥用植物</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h5 class="text-white font-bold mb-4 border-b border-gray-600 pb-2 inline-block">資源專區</h5>
+                        <ul class="space-y-2 text-sm text-gray-400">
+                            <li><a href="#" onclick="navigateTo('featured'); return false;" class="hover:text-white transition-colors text-indigenous-orange"><i class="fa-solid fa-play-circle mr-1"></i> 精選影音</a></li>
+                            <li><a href="#" onclick="navigateTo('chatbot'); return false;" class="hover:text-white transition-colors"><i class="fa-solid fa-robot mr-1"></i> AI 醫療問答</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 mt-10 pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-gray-500">
+                <p>&copy; <span id="current-year"></span> 台灣原住民傳統醫療知識庫計畫. All rights reserved.</p>
+                <p class="mt-2 sm:mt-0">UI Design Template</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 設定當前年份
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+
+        // =====================================================================
+        // 🤖🤖🤖 【AI Chatbot 網址設定區】 🤖🤖🤖
+        // =====================================================================
+        const systemConfig = {
+            // 👇👇👇 請將下方網址換成您的 AI Chatbot 或 LearnWorlds 專屬網頁 👇👇👇
+            chatbotUrl: "https://zh.wikipedia.org/zh-tw/%E8%87%BA%E7%81%A3%E5%8E%9F%E4%BD%8F%E6%B0%91%E6%97%8F" 
+            // 👆👆👆 替換上方網址 👆👆👆
+        };
+
+        // =====================================================================
+        // 🧰 【自動轉換器】防呆機制：自動將一般 YouTube 網址轉換為 iframe Embed 格式
+        // =====================================================================
+        function getEmbedUrl(url) {
+            if (!url) return "";
+            let videoId = "";
+            try {
+                if (url.includes("youtube.com/watch?v=")) {
+                    videoId = url.split("v=")[1].split("&")[0];
+                } else if (url.includes("youtu.be/")) {
+                    videoId = url.split("youtu.be/")[1].split("?")[0];
+                } else if (url.includes("youtube.com/embed/")) {
+                    return url; // 已經是正確格式，直接回傳
+                }
+                // 若成功抓到 ID，回傳正確的嵌入網址
+                return videoId ? `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0` : url;
+            } catch(e) {
+                return url; // 解析失敗則原樣回傳
+            }
+        }
+
+        // =====================================================================
+        // 🎬🎬🎬 【影音與圖文資料設定區】 🎬🎬🎬
+        // =====================================================================
+        const contentData = {
+            shamans: {
+                title: "巫覡與醫療儀式",
+                desc: "探索排灣族的靈媒(pulingaw)文化、泰雅族巫師的問靈除穢(Smyus)儀式。了解原住民如何透過儀式將病人心靈導向正途、趨吉避凶。",
+                icon: "fa-fire-flame-curved text-indigenous-brown",
+                items: [
+                    { 
+                        title: "泰雅族：問靈除穢 (Smyus) 與芒草", 
+                        type: "video", 
+                        // 👇👇👇 請在這裡替換第 1 支影片的 YouTube 網址 👇👇👇
+                        url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", 
+                        img: "https://placehold.co/600x400/8b5a2b/ffffff?text=Atayal+Smyus", 
+                        desc: "泰雅族巫師在進行除穢時，常以『野草莓枝』（懸鉤子）或『芒草』驅趕附在病人膝蓋上的惡靈。這不僅是醫療，也是心靈的安撫。"
+                    },
+                    { 
+                        title: "南排灣族：靈媒 (pulingaw) 與無患子", 
+                        type: "video", 
+                        // 👇👇👇 請在這裡替換第 2 支影片的 YouTube 網址 👇👇👇
+                        url: "https://youtu.be/dQw4w9WgXcQ", 
+                        img: "https://placehold.co/600x400/5c3a21/ffffff?text=Paiwan+Pulingaw", 
+                        desc: "南排灣族靈媒利用山羌吐出的『無患子』與葫蘆施法。法器若具神力，在患部摩擦問靈時，珠子會緊黏於葫蘆上不動。"
+                    },
+                    { 
+                        title: "賽夏族：水占與收驚儀式", 
+                        type: "video", 
+                        // 👇👇👇 請在這裡替換第 3 支影片的 YouTube 網址 👇👇👇
+                        url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", 
+                        img: "https://placehold.co/600x400/3d2b1f/ffffff?text=Saisiyat+Divination", 
+                        desc: "賽夏族水占師利用砍下的紅心芒草放入水盆，藉由水泡指示失物方向，或是替失魂者施法收心。"
+                    }
+                ]
+            },
+            dreams: {
+                title: "夢占、鳥占與泛靈",
+                desc: "解開大自然的密碼。原住民相信萬物皆有靈，無論是夢境的隱喻（如夢見掉牙、水牛）、鳥類的鳴叫方向，都是神靈傳達的訊息。",
+                icon: "fa-moon text-blue-600",
+                items: [
+                    { 
+                        title: "阿美族：真夢與假夢 (Imed)", 
+                        type: "video", 
+                        // 👇👇👇 請在這裡替換影片網址 👇👇👇
+                        url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", 
+                        img: "https://placehold.co/600x400/2563eb/ffffff?text=Amis+Dreams", 
+                        desc: "阿美人認為夢境分真假，熟睡的夢才是『真夢』(tada Imed)。例如夢見水牛可能象徵黑巫作法，黃牛則是土地靈託夢。"
+                    },
+                    { 
+                        title: "泰雅族：鳥占與繡眼畫眉 (Siliq)", 
+                        type: "video", 
+                        // 👇👇👇 請在這裡替換影片網址 👇👇👇
+                        url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", 
+                        img: "https://placehold.co/600x400/1d4ed8/ffffff?text=Atayal+Bird+Omen", 
+                        desc: "出獵前聽『繡眼畫眉』的鳴叫聲判斷吉凶。若在兩旁對叫且距離近，則屬不吉，需立刻中止行動。"
+                    },
+                    { 
+                        title: "布農族：出草與夢卜 (kataisax)", 
+                        type: "video", 
+                        // 👇👇👇 請在這裡替換影片網址 👇👇👇
+                        url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", 
+                        img: "https://placehold.co/600x400/1e3a8a/ffffff?text=Bunun+Kataisax", 
+                        desc: "布農人在出獵或出草前，需由領袖作夢卜。若得凶夢或連續無夢則停止行動。夢見陷阱無獵獲，則代表凶兆。"
+                    }
+                ]
+            },
+            plants: {
+                title: "傳統藥用植物",
+                desc: "山林就是最豐富的藥房。收錄各部落常見的傳統藥用植物，了解先人如何利用植物止血、消炎、驅邪與保健。",
+                icon: "fa-mortar-pestle text-indigenous-green",
+                items: [
+                    { 
+                        title: "賽夏族：九頭獅子草與田代氏澤蘭", 
+                        type: "video", 
+                        // 👇👇👇 請在這裡替換影片網址 👇👇👇
+                        url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", 
+                        img: "https://placehold.co/600x400/2c5e4a/ffffff?text=Saisiyat+Plants", 
+                        desc: "賽夏巫師使用『九頭獅子草』洗除病患陳年瘀血。而『田代氏澤蘭』據傳是獵人觀察受傷猴子食用後發現的天然傷藥。"
+                    },
+                    { 
+                        title: "排灣族：母親草與陰暗樹", 
+                        type: "video", 
+                        // 👇👇👇 請在這裡替換影片網址 👇👇👇
+                        url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", 
+                        img: "https://placehold.co/600x400/1e4033/ffffff?text=Paiwan+Medicine", 
+                        desc: "北排灣族將治療香港腳的植物親切稱為『母親草』，而具有避孕效果的植物則隱喻為『陰暗樹』，展現獨特植物命名文化。"
+                    },
+                    { 
+                        title: "鄒族：風藤葛與禁忌植物", 
+                        type: "video", 
+                        // 👇👇👇 請在這裡替換影片網址 👇👇👇
+                        url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", 
+                        img: "https://placehold.co/600x400/166534/ffffff?text=Tsou+Plant+Taboos", 
+                        desc: "鄒族稱風藤葛為『猴子的藥』(sayao nonghou)，意味若被歸類為動物或鬼使用的植物，人就不會輕易使用。"
+                    }
+                ]
+            },
+            featured: {
+                title: "專屬精選影音區",
+                desc: "本區塊為您預留的純 UI 影音版位。您可以自由在程式碼的 contentData 區塊中，替換為您的紀錄片或 YouTube 連結，點擊即會在此網頁內彈出播放，不會跳轉離開。",
+                icon: "fa-video text-indigenous-orange",
+                items: [
+                    { 
+                        title: "【版位一】您的廣電級紀錄片", 
+                        type: "video", 
+                        // 👇👇👇 請在這裡替換影片網址 👇👇👇
+                        url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", 
+                        img: "https://placehold.co/600x400/d97736/ffffff?text=Documentary+Video", 
+                        desc: "這是 UI 示範版位。您可以在程式碼中替換為您的 YouTube 紀錄片連結，點擊將以劇院模式播放。"
+                    },
+                    { 
+                        title: "【版位二】排灣族藥用植物短影音", 
+                        type: "video", 
+                        // 👇👇👇 請在這裡替換影片網址 👇👇👇
+                        url: "https://youtu.be/dQw4w9WgXcQ", 
+                        img: "https://placehold.co/600x400/9a3412/ffffff?text=Short+Video", 
+                        desc: "這是短影音示範版位。適合放置 1-3 分鐘的傳統醫療知識短片，方便行動裝置用戶快速瀏覽。"
+                    },
+                    { 
+                        title: "【版位三】自由新增更多影片", 
+                        type: "video", 
+                        // 👇👇👇 請在這裡替換影片網址 👇👇👇
+                        url: "https://www.youtube.com/embed/dQw4w9WgXcQ", 
+                        img: "https://placehold.co/600x400/4a5568/ffffff?text=Your+Custom+Video", 
+                        desc: "您可以在資料庫中自由複製新增更多陣列項目，網頁會自動幫您長出新的卡片。"
+                    }
+                ]
+            }
+        };
+
+        // 定義所有可切換的視圖 ID
+        const views = ['view-home', 'view-list', 'view-chatbot'];
+
+        // 手機版選單開關
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // 隱藏所有畫面
+        function hideAllViews() {
+            views.forEach(viewId => {
+                const el = document.getElementById(viewId);
+                if(el) {
+                    el.classList.add('hidden');
+                    el.classList.remove('block');
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' }); // 回到頂部
+        }
+
+        // 全域導航函數 (負責切換畫面)
+        function navigateTo(target) {
+            // 點擊後自動隱藏手機版選單
+            document.getElementById('mobile-menu').classList.add('hidden');
+            
+            hideAllViews();
+
+            if (target === 'home') {
+                document.getElementById('view-home').classList.remove('hidden');
+                document.getElementById('view-home').classList.add('block');
+            } else if (target === 'chatbot') {
+                document.getElementById('view-chatbot').classList.remove('hidden');
+                document.getElementById('view-chatbot').classList.add('block');
+                
+                // 動態載入 Chatbot 網址 (避免一開網頁就載入耗資源)
+                const chatbotIframe = document.getElementById('chatbot-iframe');
+                if(chatbotIframe && chatbotIframe.src !== systemConfig.chatbotUrl) {
+                    document.getElementById('chatbot-loading').style.display = 'flex'; // 顯示載入動畫
+                    chatbotIframe.src = systemConfig.chatbotUrl;
+                }
+                
+            } else if (contentData[target]) {
+                // 如果是分類列表，先渲染內容再顯示
+                renderListView(target);
+                document.getElementById('view-list').classList.remove('hidden');
+                document.getElementById('view-list').classList.add('block');
+            }
+        }
+
+        // 渲染第二層列表內容
+        function renderListView(categoryKey) {
+            const data = contentData[categoryKey];
+            
+            // 寫入上方標題資訊
+            document.getElementById('list-title').textContent = data.title;
+            document.getElementById('list-description').textContent = data.desc;
+            document.getElementById('list-icon').innerHTML = `<i class="fa-solid ${data.icon}"></i>`;
+            
+            // 清空舊內容
+            const grid = document.getElementById('content-grid');
+            grid.innerHTML = '';
+            
+            // 動態建立卡片 (使用 createElement 避免 innerHTML 單雙引號導致的網址錯亂)
+            data.items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 group flex flex-col h-full cursor-pointer";
+                
+                // 處理影片格式並綁定點擊事件
+                if (item.type === 'video') {
+                    const embedUrl = getEmbedUrl(item.url); // 經過防呆處理的 Embed 網址
+                    card.addEventListener('click', () => {
+                        openModal(embedUrl, item.title, item.desc);
+                    });
+                }
+                
+                card.innerHTML = `
+                    <div class="relative w-full pb-[56.25%] overflow-hidden bg-gray-200">
+                        <img src="${item.img}" alt="${item.title}" class="absolute inset-0 w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500">
+                        <!-- 懸停時的播放大圖示 -->
+                        <div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                            <i class="fa-solid fa-circle-play text-white text-5xl drop-shadow-lg transform scale-90 group-hover:scale-100 transition-transform"></i>
+                        </div>
+                        <!-- 左上角小標籤 -->
+                        <div class="absolute top-3 left-3 bg-black/70 backdrop-blur-sm text-white text-xs px-2.5 py-1 rounded font-medium tracking-wide">
+                            <i class="fa-solid fa-video mr-1"></i> 影音
+                        </div>
+                    </div>
+                    <div class="p-6 flex-grow flex flex-col justify-between bg-white border-t border-gray-50">
+                        <div>
+                            <h4 class="text-lg font-bold text-gray-800 mb-3 group-hover:text-indigenous-green transition-colors leading-snug">${item.title}</h4>
+                            <p class="text-gray-600 text-sm leading-relaxed">${item.desc}</p>
+                        </div>
+                        <div class="mt-5 text-indigenous-green text-sm font-bold flex items-center group-hover:translate-x-1 transition-transform">
+                            點擊觀看 <i class="fa-solid fa-play ml-1.5 text-xs"></i>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // 開啟影片播放 Modal
+        function openModal(videoUrl, title, desc) {
+            const modal = document.getElementById('video-modal');
+            const iframe = document.getElementById('modal-iframe');
+            const titleEl = document.getElementById('modal-title');
+            const descEl = document.getElementById('modal-desc');
+            const modalContent = document.getElementById('modal-content');
+            const loading = document.getElementById('video-loading');
+            
+            // 設定資訊
+            titleEl.textContent = title;
+            descEl.textContent = desc || "";
+            
+            // 顯示載入動畫並隱藏舊 iframe
+            iframe.classList.add('opacity-0');
+            loading.style.display = 'flex';
+            
+            // 賦予網址開始載入
+            iframe.src = videoUrl;
+            
+            // 顯示 Modal 背景
+            modal.classList.remove('hidden');
+            
+            // 使用 setTimeout 觸發 CSS 漸顯動畫
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.classList.add('opacity-100');
+                modalContent.classList.remove('scale-95');
+                modalContent.classList.add('scale-100');
+            }, 10);
+            
+            // 鎖定背景網頁滾動
+            document.body.style.overflow = 'hidden';
+        }
+
+        // 關閉影片播放 Modal
+        function closeModal() {
+            const modal = document.getElementById('video-modal');
+            const iframe = document.getElementById('modal-iframe');
+            const modalContent = document.getElementById('modal-content');
+            
+            // 啟動消失動畫
+            modal.classList.remove('opacity-100');
+            modal.classList.add('opacity-0');
+            modalContent.classList.remove('scale-100');
+            modalContent.classList.add('scale-95');
+            
+            // 等動畫結束後徹底隱藏並清空 iframe 音源
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                iframe.src = ""; 
+                document.body.style.overflow = 'auto'; // 恢復背景滾動
+            }, 300);
+        }
+
+        // 為了解決先前歷史紀錄的 app is not defined 錯誤，設定 app 別名導向全域函數
+        window.app = {
+            navigateTo: navigateTo
+        };
+
+        // 監聽 ESC 鍵關閉 Modal
+        document.addEventListener('keydown', function(event) {
+            if (event.key === "Escape") {
+                const modal = document.getElementById('video-modal');
+                if (!modal.classList.contains('hidden')) {
+                    closeModal();
+                }
+            }
+        });
+
+        // 網頁載入完成後，初始化顯示首頁
+        window.onload = () => {
+            navigateTo('home');
+        };
+    </script>
+</body>
+</html>
